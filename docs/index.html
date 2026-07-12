@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Job Market Radar — Entry-Level CS/IT Skills Demand</title>
+  <meta name="description" content="What skills are actually in demand for entry-level CS/IT roles right now, built from real live job postings." />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="page-header">
+    <h1>Job Market Radar</h1>
+    <p class="subtitle">What skills are actually in demand for entry-level CS/IT roles right now — built from real, live job postings, refreshed periodically.</p>
+    <p class="meta" id="meta-line">Loading…</p>
+  </header>
+
+  <main>
+    <section class="kpi-row" id="kpi-row" aria-label="Summary stats"></section>
+
+    <section class="chart-section" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Top skills mentioned in postings</h2>
+      <p class="chart-note">Extracted via keyword matching against posting descriptions, grouped by category. Color = category, bar length = number of postings mentioning that skill.</p>
+      <div class="chart-wrap">
+        <canvas id="chart-skills" role="img" aria-label="Bar chart of top skills by category"></canvas>
+      </div>
+      <button class="table-toggle" data-target="table-skills" aria-expanded="false">View as table</button>
+      <div class="table-container" id="table-skills" hidden></div>
+    </section>
+
+    <div class="chart-grid-2">
+      <section class="chart-section" aria-labelledby="seniority-heading">
+        <h2 id="seniority-heading">Junior-friendly vs senior-gated</h2>
+        <p class="chart-note">Classified by title/description language (e.g. "entry-level", "3+ years required").</p>
+        <div class="chart-wrap chart-wrap-short">
+          <canvas id="chart-seniority" role="img" aria-label="Stacked bar chart of junior vs senior vs unclassified postings"></canvas>
+        </div>
+        <button class="table-toggle" data-target="table-seniority" aria-expanded="false">View as table</button>
+        <div class="table-container" id="table-seniority" hidden></div>
+      </section>
+
+      <section class="chart-section" aria-labelledby="location-heading">
+        <h2 id="location-heading">Remote vs LA/SoCal-local vs other</h2>
+        <p class="chart-note">Local detection matches LA-area cities and county terms in the posting location.</p>
+        <div class="chart-wrap chart-wrap-short">
+          <canvas id="chart-location" role="img" aria-label="Stacked bar chart of remote vs local vs other postings"></canvas>
+        </div>
+        <button class="table-toggle" data-target="table-location" aria-expanded="false">View as table</button>
+        <div class="table-container" id="table-location" hidden></div>
+      </section>
+    </div>
+
+    <section class="chart-section" aria-labelledby="trend-heading">
+      <h2 id="trend-heading">Postings over time</h2>
+      <p class="chart-note">New postings seen per month by this pipeline. Grows richer as more history accumulates.</p>
+      <div class="chart-wrap">
+        <canvas id="chart-trend" role="img" aria-label="Line chart of postings per month"></canvas>
+      </div>
+      <button class="table-toggle" data-target="table-trend" aria-expanded="false">View as table</button>
+      <div class="table-container" id="table-trend" hidden></div>
+    </section>
+
+    <section class="chart-section" aria-labelledby="companies-heading">
+      <h2 id="companies-heading">Top hiring companies</h2>
+      <p class="chart-note">By number of open postings currently tracked (not necessarily unique roles).</p>
+      <div class="chart-wrap">
+        <canvas id="chart-companies" role="img" aria-label="Bar chart of top hiring companies"></canvas>
+      </div>
+      <button class="table-toggle" data-target="table-companies" aria-expanded="false">View as table</button>
+      <div class="table-container" id="table-companies" hidden></div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <p>
+      Data sources: Adzuna, USAJobs, RemoteOK, and ~19 company Greenhouse boards, collected by a personal ingestion pipeline.
+      Personal application-tracking data is never included in this export —
+      see <a href="https://github.com/PMarchi0706/job-market-radar/blob/main/scripts/export_data.py" id="methodology-link">the export script</a> for the exact fields read.
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
