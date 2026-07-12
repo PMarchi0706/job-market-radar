@@ -40,6 +40,7 @@ async function main() {
   renderCompaniesTable(data.summary.top_companies);
 
   wireTableToggles();
+  initRolesTable(data.jobs);
 }
 
 function renderMeta(data) {
@@ -129,6 +130,120 @@ function escapeHtml(str) {
   const div = document.createElement("div");
   div.textContent = str;
   return div.innerHTML;
+}
+
+const ROLES_ROW_CAP = 100;
+const SOURCE_LABELS = { adzuna: "Adzuna", usajobs: "USAJobs", greenhouse: "Greenhouse", remoteok: "RemoteOK" };
+let allJobs = [];
+
+function initRolesTable(jobs) {
+  allJobs = jobs;
+
+  const skillSelect = document.getElementById("roles-filter-skill");
+  const tags = new Set();
+  for (const job of jobs) {
+    for (const tag of job.tags || []) tags.add(tag);
+  }
+  for (const tag of Array.from(tags).sort((a, b) => a.localeCompare(b))) {
+    const opt = document.createElement("option");
+    opt.value = tag;
+    opt.textContent = tag;
+    skillSelect.appendChild(opt);
+  }
+
+  const controlIds = ["roles-search", "roles-filter-seniority", "roles-filter-location", "roles-filter-source", "roles-filter-skill"];
+  for (const id of controlIds) {
+    const el = document.getElementById(id);
+    el.addEventListener("input", applyRolesFilters);
+  }
+
+  applyRolesFilters();
+}
+
+function formatSalary(min, max) {
+  const fmt = (n) => `$${Math.round(n / 1000)}k`;
+  if (min != null && max != null) {
+    return min === max ? fmt(min) : `${fmt(min)}–${fmt(max)}`;
+  }
+  if (min != null) return `${fmt(min)}+`;
+  if (max != null) return `up to ${fmt(max)}`;
+  return "—";
+}
+
+function applyRolesFilters() {
+  const search = document.getElementById("roles-search").value.trim().toLowerCase();
+  const seniority = document.getElementById("roles-filter-seniority").value;
+  const location = document.getElementById("roles-filter-location").value;
+  const source = document.getElementById("roles-filter-source").value;
+  const skill = document.getElementById("roles-filter-skill").value;
+
+  const matched = allJobs.filter((job) => {
+    if (seniority !== "all" && job.seniority !== seniority) return false;
+    if (source !== "all" && job.source !== source) return false;
+    if (skill !== "all" && !(job.tags || []).includes(skill)) return false;
+    if (location !== "all") {
+      const bucket = job.remote ? "remote" : isSocalLocation(job.location) ? "socal_local" : "other";
+      if (bucket !== location) return false;
+    }
+    if (search) {
+      const haystack = `${job.title} ${job.company}`.toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
+
+  matched.sort((a, b) => {
+    if (!a.posted_date) return 1;
+    if (!b.posted_date) return -1;
+    return new Date(b.posted_date) - new Date(a.posted_date);
+  });
+
+  const shown = matched.slice(0, ROLES_ROW_CAP);
+  renderRolesTable(shown, matched.length);
+}
+
+// Mirrors scripts/signals.py's SOCAL_PATTERN closely enough for client-side
+// display filtering (the export already computed this server-side per job;
+// this re-derives it here since data.json stores raw `location`, not the
+// bucket, to keep the JSON schema simple).
+const SOCAL_RE = /los angeles|hawthorne|el segundo|culver city|santa monica|burbank|pasadena|long beach|irvine|anaheim|torrance|manhattan beach|redondo beach|glendale|orange county|southern california|\bsocal\b|\bla,?\s*ca\b/i;
+function isSocalLocation(location) {
+  return SOCAL_RE.test(location || "");
+}
+
+function renderRolesTable(rows, totalMatched) {
+  document.getElementById("roles-count").textContent =
+    totalMatched === 0
+      ? "No roles match these filters."
+      : rows.length < totalMatched
+        ? `Showing ${rows.length} of ${totalMatched} matching roles — narrow filters to see fewer.`
+        : `Showing ${totalMatched} matching role${totalMatched === 1 ? "" : "s"}.`;
+
+  if (rows.length === 0) {
+    document.getElementById("roles-table").innerHTML = "";
+    return;
+  }
+
+  const html = `<table>
+    <thead><tr><th>Title</th><th>Company</th><th>Location</th><th>Seniority</th><th>Salary</th><th>Source</th></tr></thead>
+    <tbody>${rows
+      .map(
+        (job) => `<tr>
+          <td><a href="${escapeAttr(job.url)}" target="_blank" rel="noopener">${escapeHtml(job.title)}</a></td>
+          <td>${escapeHtml(job.company || "—")}</td>
+          <td>${job.remote ? "Remote" : escapeHtml(job.location || "—")}</td>
+          <td><span class="seniority-badge ${job.seniority}">${escapeHtml(job.seniority)}</span></td>
+          <td>${formatSalary(job.salary_min, job.salary_max)}</td>
+          <td>${escapeHtml(SOURCE_LABELS[job.source] || job.source)}</td>
+        </tr>`
+      )
+      .join("")}</tbody>
+  </table>`;
+  document.getElementById("roles-table").innerHTML = html;
+}
+
+function escapeAttr(str) {
+  return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 }
 
 function wireTableToggles() {

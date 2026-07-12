@@ -194,6 +194,71 @@ main {
   font-weight: 600;
 }
 
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.85rem;
+}
+
+.filter-row input,
+.filter-row select {
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+
+.filter-row input[type="search"] {
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.filter-row select {
+  flex: 0 1 auto;
+}
+
+.roles-count {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin: 0 0 0.75rem;
+}
+
+.seniority-badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.seniority-badge.junior {
+  background: var(--series-4);
+}
+
+.seniority-badge.unclassified {
+  background: var(--series-3);
+  color: var(--text-primary);
+}
+
+.seniority-badge.senior {
+  background: var(--series-6);
+}
+
+.table-container a {
+  color: var(--sequential-450);
+  text-decoration: none;
+}
+
+.table-container a:hover {
+  text-decoration: underline;
+}
+
 .page-footer {
   max-width: 900px;
   margin: 0 auto;

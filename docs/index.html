@@ -68,6 +68,38 @@
       <button class="table-toggle" data-target="table-companies" aria-expanded="false">View as table</button>
       <div class="table-container" id="table-companies" hidden></div>
     </section>
+
+    <section class="chart-section" aria-labelledby="roles-heading">
+      <h2 id="roles-heading">Browse open roles</h2>
+      <p class="chart-note">Filter the underlying postings directly. Defaults to junior-friendly roles.</p>
+      <div class="filter-row">
+        <input type="search" id="roles-search" placeholder="Search title or company…" aria-label="Search title or company" />
+        <select id="roles-filter-seniority" aria-label="Filter by seniority">
+          <option value="junior" selected>Junior-friendly</option>
+          <option value="senior">Senior-gated</option>
+          <option value="unclassified">Unclassified</option>
+          <option value="all">All seniority</option>
+        </select>
+        <select id="roles-filter-location" aria-label="Filter by location">
+          <option value="all" selected>All locations</option>
+          <option value="socal_local">LA / SoCal</option>
+          <option value="remote">Remote</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="roles-filter-source" aria-label="Filter by source">
+          <option value="all" selected>All sources</option>
+          <option value="adzuna">Adzuna</option>
+          <option value="usajobs">USAJobs</option>
+          <option value="greenhouse">Greenhouse</option>
+          <option value="remoteok">RemoteOK</option>
+        </select>
+        <select id="roles-filter-skill" aria-label="Filter by skill">
+          <option value="all" selected>Any skill</option>
+        </select>
+      </div>
+      <p class="roles-count" id="roles-count"></p>
+      <div class="table-container" id="roles-table"></div>
+    </section>
   </main>
 
   <footer class="page-footer">
